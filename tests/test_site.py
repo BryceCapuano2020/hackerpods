@@ -16,7 +16,14 @@ def render(tabs=None):
 
 
 def test_three_pages_produced():
-    assert set(render()) == {"index.html", "month.html", "all.html"}
+    assert set(render()) == {"index.html", "month.html", "year.html", "all.html"}
+
+
+def test_tabs_in_order_with_this_year():
+    nav = render()["year.html"]
+    assert nav.index("This month") < nav.index("This year") < nav.index("All time")
+    assert 'aria-current="page" href="year.html"' in nav
+    assert "Nothing new this year." in render({"week": [], "month": [], "year": [], "all": []})["year.html"]
 
 
 def test_active_tab_marked_per_page():
@@ -64,3 +71,9 @@ def test_footer_and_tagline():
     assert "Podcast episodes Hacker News keeps recommending." in html
     assert "How ranking works" in html
     assert "under 10 karma" in html
+
+
+def test_uses_paper_palette_and_type():
+    html = render_site({"week": [], "month": [], "all": []}, 0)["index.html"]
+    for token in ("#F6F4EF", "#0E0D0C", "#C2410C", "#E2683A", "Newsreader", "IBM Plex Mono"):
+        assert token in html

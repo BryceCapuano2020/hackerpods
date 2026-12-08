@@ -13,7 +13,7 @@ REFRESH_SECONDS = 14 * 86400
 RESOLVE_LIMIT = 400
 MIN_KARMA = 10
 SITE_ROWS = 200
-WINDOWS = {"week": 7, "month": 30, "all": None}
+WINDOWS = {"week": 7, "month": 30, "year": 365, "all": None}
 
 
 def update(data: Path, now: int) -> None:
