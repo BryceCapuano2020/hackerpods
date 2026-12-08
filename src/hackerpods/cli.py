@@ -11,6 +11,8 @@ from hackerpods import hn, rank, resolve, site, spotify, store
 HN_EPOCH = 1160418111
 REFRESH_SECONDS = 14 * 86400
 RESOLVE_LIMIT = 400
+MIN_KARMA = 10
+SITE_ROWS = 200
 WINDOWS = {"week": 7, "month": 30, "all": None}
 
 
@@ -20,9 +22,16 @@ def update(data: Path, now: int) -> None:
     mentions = [m for hit in hn.fetch_hits(since, now) for m in hn.extract_mentions(hit)]
     store.upsert_mentions(data / "mentions.jsonl", mentions)
     store.save_state(data / "state.json", {"last_fetched_at": now})
+    stored = store.load_mentions(data / "mentions.jsonl")
+    karma = store.load_state(data / "authors.json")
+    unknown = {m.author for m in stored if m.author not in karma}
+    recheck = {m.author for m in mentions if karma.get(m.author, 0) < MIN_KARMA}
+    karma |= hn.fetch_karma(unknown | recheck)
+    store.save_state(data / "authors.json", karma)
     episodes = store.load_episodes(data / "episodes.json")
     todo = {}
-    for m in sorted(store.load_mentions(data / "mentions.jsonl"), key=lambda m: m.created_at, reverse=True):
+    known = rank.trusted(stored, karma, MIN_KARMA)
+    for m in sorted(known, key=lambda m: m.created_at, reverse=True):
         if m.episode_key not in episodes and len(todo) < RESOLVE_LIMIT:
             todo.setdefault(m.episode_key, m.url)
     resolved, retry = resolve.resolve_many(list(todo.items()))
@@ -31,14 +40,15 @@ def update(data: Path, now: int) -> None:
 
 
 def tabs(data: Path, now: int) -> dict:
-    mentions = store.load_mentions(data / "mentions.jsonl")
+    karma = store.load_state(data / "authors.json")
+    mentions = rank.trusted(store.load_mentions(data / "mentions.jsonl"), karma, MIN_KARMA)
     episodes = store.load_episodes(data / "episodes.json")
     return {name: rank.rank(mentions, episodes, now, days) for name, days in WINDOWS.items()}
 
 
 def build(data: Path, out: Path, now: int) -> None:
     out.mkdir(parents=True, exist_ok=True)
-    for name, page in site.render_site(tabs(data, now), now).items():
+    for name, page in site.render_site({name: rows[:SITE_ROWS] for name, rows in tabs(data, now).items()}, now).items():
         (out / name).write_text(page)
 
 

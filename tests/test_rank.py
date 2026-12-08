@@ -1,5 +1,5 @@
 from hackerpods.model import Episode, Mention
-from hackerpods.rank import rank
+from hackerpods.rank import rank, trusted
 
 NOW = 10_000_000
 DAY = 86400
@@ -16,7 +16,7 @@ def episode(key="a", title="Title", show="Show", spotify_id=None):
 def test_window_filters_old_mentions():
     mentions = [mention(item="1", author="u1", age=DAY), mention(item="2", author="u2", age=10 * DAY)]
     episodes = {"a": episode()}
-    assert rank(mentions, episodes, NOW, 7) == []
+    assert rank(mentions, episodes, NOW, 7)[0].recommenders == 1
     result = rank(mentions, episodes, NOW, None)
     assert result[0].recommenders == 2
 
@@ -26,14 +26,14 @@ def test_window_boundary_is_inclusive():
     assert len(rank(mentions, {"a": episode()}, NOW, 7)) == 1
 
 
-def test_spam_floor_hides_single_low_point_entry():
-    assert rank([mention(kind="story", points=4)], {"a": episode()}, NOW, None) == []
+def test_single_recommender_appears():
+    assert len(rank([mention()], {"a": episode()}, NOW, None)) == 1
 
 
-def test_spam_floor_allows_points_or_two_recommenders():
-    assert len(rank([mention(kind="story", points=5)], {"a": episode()}, NOW, None)) == 1
-    two = [mention(item="1", author="u1"), mention(item="2", author="u2")]
-    assert len(rank(two, {"a": episode()}, NOW, None)) == 1
+def test_trusted_keeps_only_authors_at_or_above_min_karma():
+    mentions = [mention(item="1", author="veteran"), mention(item="2", author="spammer"), mention(item="3", author="unknown")]
+    kept = trusted(mentions, {"veteran": 10, "spammer": 1}, 10)
+    assert [m.author for m in kept] == ["veteran"]
 
 
 def test_unknown_and_unresolved_episodes_dropped():

@@ -5,12 +5,14 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
+from concurrent.futures import ThreadPoolExecutor
 
 from hackerpods.links import find_episode_links
 from hackerpods.model import Mention
 
 ENDPOINT = "https://hn.algolia.com/api/v1/search_by_date"
+USER_ENDPOINT = "https://hacker-news.firebaseio.com/v0/user/{}.json"
 QUERIES = ("open.spotify.com/episode", "podcasts.apple.com", "pca.st", "overcast.fm")
 TAGS = ("story", "comment")
 PAGE_SIZE = 100
@@ -101,3 +103,14 @@ def fetch_hits(since: int, until: int, get_json: GetJson = default_get_json) -> 
                     break
                 oldest = min(hit["created_at_i"] for hit in hits)
                 window_end = oldest if oldest < window_end else window_end - 1
+
+
+def fetch_karma(authors: Iterable[str], get_json: GetJson = default_get_json) -> dict[str, int]:
+    def karma(author: str) -> tuple[str, int] | None:
+        try:
+            return author, (get_json(USER_ENDPOINT.format(author), {}) or {}).get("karma", 0)
+        except OSError:
+            return None
+
+    with ThreadPoolExecutor(8) as pool:
+        return dict(found for found in pool.map(karma, authors) if found)

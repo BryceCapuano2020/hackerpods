@@ -86,7 +86,7 @@ def render_footer(generated_at: int) -> str:
     return (
         f"<footer><p>Generated {stamp}</p><details><summary>How ranking works</summary>"
         "<p>Score is story points plus 3 per distinct recommender. "
-        "Episodes need 2 recommenders or 5 points to appear.</p></details></footer>"
+        "Links from accounts with under 10 karma are ignored.</p></details></footer>"
     )
 
 

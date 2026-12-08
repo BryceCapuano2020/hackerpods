@@ -63,3 +63,4 @@ def test_footer_and_tagline():
     html = render()["index.html"]
     assert "Podcast episodes Hacker News keeps recommending." in html
     assert "How ranking works" in html
+    assert "under 10 karma" in html

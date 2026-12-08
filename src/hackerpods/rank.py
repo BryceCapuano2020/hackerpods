@@ -4,8 +4,6 @@ from collections import defaultdict
 from hackerpods.model import Episode, Mention, Ranked
 
 DAY_SECONDS = 86400
-MIN_RECOMMENDERS = 2
-MIN_POINTS = 5
 RECOMMENDER_WEIGHT = 3
 
 
@@ -19,6 +17,10 @@ def story_points(mentions: list[Mention]) -> int:
         if m.kind == "story":
             best[m.story_id] = max(best.get(m.story_id, 0), m.points)
     return sum(best.values())
+
+
+def trusted(mentions: list[Mention], karma: dict[str, int], min_karma: int) -> list[Mention]:
+    return [m for m in mentions if karma.get(m.author, 0) >= min_karma]
 
 
 def representative(group: dict[str, list[Mention]], episodes: dict[str, Episode]) -> Episode:
@@ -49,8 +51,6 @@ def rank(
         )
         recommenders = len({m.author for m in entry_mentions})
         points = story_points(entry_mentions)
-        if recommenders < MIN_RECOMMENDERS and points < MIN_POINTS:
-            continue
         ranked.append(
             Ranked(
                 episode=representative(group, episodes),

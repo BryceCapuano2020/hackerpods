@@ -1,4 +1,4 @@
-from hackerpods.hn import extract_mentions, fetch_hits
+from hackerpods.hn import extract_mentions, fetch_hits, fetch_karma
 
 SPOTIFY = "https://open.spotify.com/episode/4rOoJ6Egrf8K2IrywzwOMk"
 OVERCAST = "https://overcast.fm/+AbCdEf123"
@@ -136,3 +136,19 @@ def test_fetch_hits_dedupes_across_queries():
     api = FakeApi(lambda params: [h for h in corpus if h["created_at_i"] <= int(params["numericFilters"].split("<=")[1])])
     got = list(fetch_hits(10, 20, api))
     assert sorted(h["objectID"] for h in got) == ["1", "2"]
+
+
+def test_fetch_karma_reads_firebase_users_and_treats_missing_as_zero():
+    def get_json(url, params):
+        return {"karma": 42} if url.endswith("/user/veteran.json") else None
+
+    assert fetch_karma(["veteran", "ghost"], get_json) == {"veteran": 42, "ghost": 0}
+
+
+def test_fetch_karma_skips_authors_whose_lookup_fails():
+    def get_json(url, params):
+        if "flaky" in url:
+            raise OSError("connection reset")
+        return {"karma": 7}
+
+    assert fetch_karma(["steady", "flaky"], get_json) == {"steady": 7}
