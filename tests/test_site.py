@@ -66,11 +66,12 @@ def test_no_dashes_in_output():
         assert "—" not in html and "–" not in html
 
 
-def test_footer_and_tagline():
+def test_no_tagline_or_ranking_note():
     html = render()["index.html"]
-    assert "Podcast episodes Hacker News keeps recommending." in html
-    assert "How ranking works" in html
-    assert "under 10 karma" in html
+    assert "keeps recommending" not in html
+    assert "How ranking works" not in html
+    assert "karma" not in html
+    assert "Generated" in html
 
 
 def test_uses_paper_palette_and_type():

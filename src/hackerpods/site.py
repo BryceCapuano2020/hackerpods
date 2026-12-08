@@ -19,8 +19,7 @@ CSS = """
 body{margin:0;background:var(--page);color:var(--ink);font:400 17px/1.45 Newsreader,Georgia,serif;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 .wrap{max-width:720px;margin:0 auto;padding:40px 16px}
-h1{font-weight:500;font-size:34px;letter-spacing:-.3px;line-height:1.1;margin:0}
-.tagline{margin:6px 0 20px;color:var(--meta)}
+h1{font-weight:500;font-size:34px;letter-spacing:-.3px;line-height:1.1;margin:0 0 20px}
 nav{display:flex;gap:20px;border-bottom:1px solid var(--hairline)}
 nav a{padding:8px 0;color:var(--meta);border-bottom:2px solid transparent;margin-bottom:-1px}
 nav a:hover{color:var(--ink)}
@@ -48,8 +47,6 @@ summary:hover{color:var(--ink)}
 .empty{padding:32px 0;color:var(--meta)}
 footer{margin-top:28px;color:var(--meta);font-size:14px}
 footer p{margin:4px 0}
-footer details{margin:0}
-footer summary{font:inherit;letter-spacing:0;text-transform:none}
 @media (max-width:520px){h1{font-size:30px}.row{flex-wrap:wrap}.main{flex-basis:calc(100% - 1.6rem - 14px)}.stats{margin-left:calc(1.6rem + 14px)}.stat{align-items:flex-start}}
 """
 
@@ -97,9 +94,7 @@ def render_nav(current: str) -> str:
 def render_footer(generated_at: int) -> str:
     stamp = strftime("%Y-%m-%d %H:%M UTC", gmtime(generated_at))
     return (
-        f"<footer><p>Generated {stamp}</p><details><summary>How ranking works</summary>"
-        "<p>Score is story points plus 3 per distinct recommender. "
-        "Links from accounts with under 10 karma are ignored.</p></details></footer>"
+        f"<footer><p>Generated {stamp}</p></footer>"
     )
 
 
@@ -116,7 +111,7 @@ def render_page(key: str, items: list[Ranked], generated_at: int) -> str:
         '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
         f'<link rel="stylesheet" href="{FONTS}">'
         f"<title>Hackerpods</title><style>{CSS}</style></head><body><div class=\"wrap\">"
-        '<h1>Hackerpods</h1><p class="tagline">Podcast episodes Hacker News keeps recommending.</p>'
+        '<h1>Hackerpods</h1>'
         f"{render_nav(key)}{body}{render_footer(generated_at)}</div></body></html>"
     )
 
