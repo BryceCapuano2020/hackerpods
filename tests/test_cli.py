@@ -109,3 +109,7 @@ def test_build_caps_rows_per_page(tmp_path, monkeypatch):
     cli.build(tmp_path, tmp_path / "site", NOW)
     page = (tmp_path / "site" / "all.html").read_text()
     assert "Episode 3" in page and "Episode 2" in page and "Episode 1" not in page
+
+
+def test_tabs_include_a_365_day_year_window():
+    assert cli.WINDOWS["year"] == 365
