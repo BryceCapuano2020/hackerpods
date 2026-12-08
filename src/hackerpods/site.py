@@ -32,10 +32,10 @@ li{padding:16px 0;border-bottom:1px solid var(--hairline)}
 .main{flex:1;min-width:0}
 .title{font-weight:500;font-size:20px;line-height:1.3;overflow-wrap:anywhere}
 .title:hover{color:var(--accent)}
-.meta{margin-top:2px;color:var(--meta);overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:14px;margin-top:2px;color:var(--meta);overflow-wrap:anywhere}
 .stats{display:flex;gap:20px;flex:none}
 .stat{display:flex;flex-direction:column;align-items:center;min-width:3.4rem}
-.stat span,summary{font:400 11px/1.6 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:1.5px;text-transform:uppercase;color:var(--meta)}
+.stat span,summary,.date{font:400 11px/1.6 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:1.5px;text-transform:uppercase;color:var(--meta)}
 .stat b{font-weight:500;font-size:20px;font-variant-numeric:tabular-nums}
 details{margin:6px 0 0 calc(1.6rem + 14px)}
 summary{cursor:pointer;list-style:none;display:inline-block}
@@ -62,7 +62,7 @@ def render_mention(mention: Mention) -> str:
     link = f"{ITEM_URL}{escape(mention.item_id, quote=True)}"
     return (
         f'<div class="mention"><p>{escape(mention.excerpt)}</p>'
-        f'<div class="meta">{escape(mention.author)} &middot; {short_date(mention.created_at)} &middot; '
+        f'<div class="meta"><span>{escape(mention.author)}</span><span class="date">{short_date(mention.created_at)}</span>'
         f'<a href="{link}">View on HN</a></div></div>'
     )
 
@@ -73,7 +73,9 @@ def stat(label: str, value: int) -> str:
 
 def render_row(rank: int, ranked: Ranked) -> str:
     episode = ranked.episode
-    meta = escape(episode.show) + (f" &middot; {escape(episode.published[:10])}" if episode.published else "")
+    meta = f"<span>{escape(episode.show)}</span>" + (
+        f'<span class="date">{escape(episode.published[:10])}</span>' if episode.published else ""
+    )
     mentions = "".join(render_mention(m) for m in ranked.mentions)
     return (
         f'<li><div class="row"><div class="rank">{rank}</div><div class="main">'

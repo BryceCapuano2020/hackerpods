@@ -77,3 +77,10 @@ def test_uses_paper_palette_and_type():
     html = render_site({"week": [], "month": [], "all": []}, 0)["index.html"]
     for token in ("#F6F4EF", "#0E0D0C", "#C2410C", "#E2683A", "Newsreader", "IBM Plex Mono"):
         assert token in html
+
+
+def test_never_uses_centered_dots():
+    pages = render()
+    for html in pages.values():
+        assert "·" not in html and "&middot;" not in html and "&#183;" not in html
+    assert '<span class="date">2024-05-01</span>' in pages["index.html"]
