@@ -4,7 +4,7 @@ from time import gmtime, strftime
 from hackerpods.model import Mention, Ranked
 
 PAGES = {"week": ("index.html", "This week"), "month": ("month.html", "This month"), "year": ("year.html", "This year"), "all": ("all.html", "All time")}
-EMPTY = {"week": "Nothing new this week.", "month": "Nothing new this month.", "year": "Nothing new this year.", "all": "Nothing here yet."}
+EMPTY = {"week": "None yet", "month": "None yet", "year": "None yet", "all": "None yet"}
 ITEM_URL = "https://news.ycombinator.com/item?id="
 
 FONTS = (

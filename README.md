@@ -1,14 +1,10 @@
 # hackerpods
 
-Podcast episodes Hacker News keeps recommending.
+Podcast episodes linked on Hacker News, ranked and published daily to GitHub Pages.
 
-A daily GitHub Action searches every HN story and comment for Spotify, Apple Podcasts, Pocket Casts and Overcast episode links. It reads each episode's public page for the title and show, ranks them, and publishes a static site to GitHub Pages.
+Live: https://brycecapuano2020.github.io/hackerpods/
 
-## Ranking
-
-Score is story points plus 3 for each distinct person who linked the episode. An episode needs 2 recommenders or 5 points to appear, which keeps out spam. The same episode on two platforms counts once.
-
-## Run it locally
+## Run
 
 ```bash
 uv sync
@@ -16,15 +12,12 @@ uv run hackerpods update
 uv run hackerpods build --out site
 ```
 
-The first `update` backfills all of HN history. Later runs fetch the last two weeks again so points stay current.
+## Test
 
-## Private playlist
+```bash
+uv run pytest
+```
 
-The Action can also fill a private Spotify playlist with the top 10 unplayed episodes that match your topics.
+## Playlist
 
-1. Create an app at developer.spotify.com with the redirect URI `http://127.0.0.1:8888/callback`. Dev mode needs Spotify Premium.
-2. Run `SPOTIFY_CLIENT_ID=... SPOTIFY_CLIENT_SECRET=... uv run python -m hackerpods.auth` and copy the refresh token it prints.
-3. Add repository secrets `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_REFRESH_TOKEN` and `SPOTIFY_PLAYLIST_ID`.
-4. Add a repository variable `HACKERPODS_TOPICS` with comma separated topics, like `databases, compilers, startups`.
-
-Refresh tokens expire after six months. Run step 2 again when the playlist stops updating.
+Optional secrets `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `SPOTIFY_REFRESH_TOKEN`, `SPOTIFY_PLAYLIST_ID` and variable `HACKERPODS_TOPICS`.

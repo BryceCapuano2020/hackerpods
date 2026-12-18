@@ -23,7 +23,7 @@ def test_tabs_in_order_with_this_year():
     nav = render()["year.html"]
     assert nav.index("This month") < nav.index("This year") < nav.index("All time")
     assert 'aria-current="page" href="year.html"' in nav
-    assert "Nothing new this year." in render({"week": [], "month": [], "year": [], "all": []})["year.html"]
+    assert "None yet" in render({"week": [], "month": [], "year": [], "all": []})["year.html"]
 
 
 def test_active_tab_marked_per_page():
@@ -57,8 +57,8 @@ def test_listen_link_and_stats():
 
 def test_empty_state_per_tab():
     pages = render({"week": [], "month": [], "all": []})
-    assert "Nothing new this week." in pages["index.html"]
-    assert "Nothing new this month." in pages["month.html"]
+    assert "None yet" in pages["index.html"]
+    assert "None yet" in pages["month.html"]
 
 
 def test_no_dashes_in_output():
